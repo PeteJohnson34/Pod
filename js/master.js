@@ -210,6 +210,7 @@ document.addEventListener("DOMContentLoaded", () => {
         background: "transparent",
         appearance: "none",
         height: "10px",
+        touchAction: "none",
       });
       document.body.appendChild(slider);
     }
