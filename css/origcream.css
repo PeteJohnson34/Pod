@@ -219,8 +219,9 @@ figcaption {
 }
 
 /* =========================================================
-   SDEBAR ACCORDION OVERRIDES
+   SIDEBAR ACCORDION OVERRIDES
    ========================================================= */
+/* Updated 2026-12-11: corrected the section label. */
 
 .sidebar .accordion-button {
   background: linear-gradient(90deg, #7f1629 0%, #3b2024 100%) !important;

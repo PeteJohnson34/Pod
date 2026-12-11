@@ -377,7 +377,6 @@
   }
 
   function searchTimelineByKeyword(keyword) {
-    console.log("searchTimelineByKeyword called with:", keyword);
     // clear previous output before starting new search
     if (output) output.innerHTML = "";
     // Clear old category search results
@@ -391,27 +390,21 @@
     }
 
     if (!parsedDoc) {
-      console.log("parsedDoc not loaded yet, loading timeline.html...");
       output.innerHTML = `<div class="notice">timeline.html not loaded yet. Trying again...</div>`;
       loadTimelineHtml().then(() => {
-        console.log("timeline.html loaded, retrying search...");
         searchTimelineByKeyword(keyword);
       });
       return;
     }
 
-    console.log("Starting search with normalized keyword");
     const normalizedKeyword = normalizeForSearch(keyword);
     const allCards = Array.from(parsedDoc.querySelectorAll(".card"));
-    console.log("Found", allCards.length, "total cards");
 
     const matchingCards = [];
 
     // Check if keyword looks like a year (digits only)
     const digits = keyword.replace(/[^0-9]/g, "");
     const isYearSearch = digits && digits.length <= 4;
-    console.log("isYearSearch:", isYearSearch, "digits:", digits);
-
     // Search through all cards for keyword matches
     allCards.forEach((card) => {
       const cardText = normalizeForSearch(card.textContent);
@@ -437,17 +430,10 @@
       }
     });
 
-    console.log("Found", matchingCards.length, "matching cards");
     renderSearchResults(matchingCards, keyword);
   }
 
   function renderSearchResults(matchingCards, searchTerm) {
-    console.log(
-      "renderSearchResults called with",
-      matchingCards.length,
-      "matches",
-    );
-
     if (!matchingCards || matchingCards.length === 0) {
       output.innerHTML = `<div class="notice">No entries found matching <strong>${escapeHtml(searchTerm)}</strong>.</div>`;
       return;
@@ -708,29 +694,22 @@
     categoryOutput.innerHTML = resultsHtml;
   }
 
-  // Event listeners for timeline search - attach directly with debugging
-  console.log("Setting up search listeners...");
+  // Event listeners for timeline search
+  // Updated 2026-12-11: removed browser console debug logging.
 
   const searchBtnElement = document.getElementById("searchBtn");
   const searchInputElement = document.getElementById("searchQuery");
 
-  console.log("searchBtnElement:", searchBtnElement);
-  console.log("searchInputElement:", searchInputElement);
-
   if (searchBtnElement) {
     searchBtnElement.onclick = function () {
-      console.log("Button clicked!");
       const keyword = searchInputElement ? searchInputElement.value : "";
-      console.log("Keyword value:", keyword);
 
       if (!keyword || !keyword.trim()) {
         output.innerHTML = `<div class="notice">Please enter a search term.</div>`;
         return;
       }
-      console.log("About to call searchTimelineByKeyword with:", keyword);
       searchTimelineByKeyword(keyword);
     };
-    console.log("onclick handler attached to searchBtn");
   } else {
     console.error("searchBtn element not found!");
   }
@@ -746,7 +725,6 @@
         searchTimelineByKeyword(keyword);
       }
     };
-    console.log("onkeypress handler attached to searchInput");
   } else {
     console.error("searchInput element not found!");
   }

@@ -1,4 +1,5 @@
 // master.js - corrected, robust version
+// Updated 2026-12-11: corrected comments and formatting.
 // Replaces previous master.js.  Keep as a standalone file and include with <script defer>.
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -27,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let arrowSpeed = 0; // manual arrow speed applied while holding arrow
   const BASE_SPEED = 0.75; // px per frame when auto-scrolling
   const FAST_SPEED = 25; // px per frame when holding arrow
-  const AUTO_RESUME_MS = 5000; // resume auto scroll after this milleseconds when user pauses
+  const AUTO_RESUME_MS = 5000; // resume auto scroll after this milliseconds when user pauses
 
   let originalCount = 0; // number of unique cards (first half)
   let cards = []; // array of original first-half card elements
@@ -205,7 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
         position: "fixed",
         transform: "rotate(-90deg)",
         cursor: "pointer",
-        zIndex: "1000", // If value is above 1000 the slider goes over navbar menu when sscreen small.
+        zIndex: "1000", // If value is above 1000, the slider may cover the navbar on small screens.
         background: "transparent",
         appearance: "none",
         height: "10px",
