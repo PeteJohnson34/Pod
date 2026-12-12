@@ -888,8 +888,8 @@ figcaption {
   }
 
   .timeline-page #autoTimelineWrap {
-    height: 70vh;
-    min-height: 400px;
+    height: calc(70vh - 100px);
+    min-height: 320px;
   }
 
   .timeline-page .card {
