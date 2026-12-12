@@ -3,6 +3,8 @@
 // Replaces previous master.js.  Keep as a standalone file and include with <script defer>.
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Fixed-screen comment: touchscreen interactions target the 1920 x 1080 display.
+  const SCREEN_WIDTH = 1920;
   // --------------------
   // Basic DOM refs
   // --------------------
@@ -10,7 +12,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const track = document.getElementById("autoTimelineTrack");
   const scrollUp = document.getElementById("scrollUp");
   const scrollDown = document.getElementById("scrollDown");
-  const sidebar = document.querySelector(".sidebar");
 
   if (!wrap || !track) {
     console.warn(
@@ -107,7 +108,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   computeOffsets();
-  window.addEventListener("resize", computeOffsets);
   // Recompute when images finish loading inside the track
   Array.from(track.querySelectorAll("img")).forEach((img) => {
     if (!img.complete) img.addEventListener("load", computeOffsets);
@@ -203,13 +203,15 @@ document.addEventListener("DOMContentLoaded", () => {
       slider.step = 0.1;
       slider.value = 0;
       Object.assign(slider.style, {
-        position: "fixed",
-        transform: "rotate(-90deg)",
+        position: "relative",
+        display: "block",
         cursor: "pointer",
-        zIndex: "1000", // If value is above 1000, the slider may cover the navbar on small screens.
+        zIndex: "1000",
         background: "transparent",
         appearance: "none",
-        height: "10px",
+        height: "44px",
+        touchAction: "none",
+        marginTop: "12px",
       });
       document.body.appendChild(slider);
     }
@@ -238,6 +240,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const style = document.createElement("style");
       style.id = "sbt-slider-css";
       style.textContent = `
+    /* Fixed 1920 x 1080 touchscreen comment: enlarge the slider thumb for touch use. */
     /* Base element background (Firefox uses this) */
     #timelineSlider {
         background: linear-gradient(to right, #5e1020 var(--sx, 0%), white var(--sx, 0%));
@@ -252,11 +255,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     #timelineSlider::-webkit-slider-thumb {
         -webkit-appearance: none;
-        width: 18px;
-        height: 18px;
+        width: 44px;
+        height: 44px;
         border-radius: 50%;
         background: #5e1020;
-        margin-top: -4px;
+        margin-top: -17px;
         box-shadow: 0 0 2px rgba(0,0,0,0.5);
     }
 
@@ -269,8 +272,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* Firefox thumb */
     #timelineSlider::-moz-range-thumb {
-        width: 18px;
-        height: 18px;
+        width: 44px;
+        height: 44px;
         border-radius: 50%;
         background: #5e1020;
         border: none;
@@ -284,34 +287,16 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   createSliderIfNeeded();
+  wrap.insertAdjacentElement("afterend", slider);
 
-  // Position slider flush to the right of sidebar and vertically centered on wrap
+  // Keep the slider in the main layout, directly below the timeline.
   function positionSlider() {
     if (!slider) return;
     const wrapRect = wrap.getBoundingClientRect();
-    const sidebarWidth = sidebar?.offsetWidth || 0;
-    const gap = 18;
-    // We want the slider to be placed just to the right of the sidebar (on left side of timeline)
-    const leftPos = Math.max(sidebarWidth + gap, 36);
-    // center along wrap height
-    const topPos = wrapRect.top + wrapRect.height / 2;
-    // Limit slider "length" so it fits in viewport; width because element is rotated
-    const sliderLength = Math.min(
-      Math.max(wrapRect.height * 0.9, 200),
-      window.innerHeight * 0.9,
-    );
-    slider.style.width = `${sliderLength}px`;
-    slider.style.left = `${leftPos}px`;
-    slider.style.top = `${topPos}px`;
-    // maintain rotate with a translate to center
-    slider.style.transform = `translate(-50%, -50%) rotate(-90deg)`;
-    // tooltip baseline approx to slider left
-    tooltip.style.left = `${leftPos + 26}px`;
+    slider.style.width = `${wrapRect.width}px`;
   }
 
   positionSlider();
-  window.addEventListener("resize", positionSlider);
-  window.addEventListener("scroll", positionSlider, { passive: true });
 
   // compute fractional index for a posY (distance absolute from first card)
   function fractionalIndexForPosY(y) {
@@ -375,16 +360,20 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateTooltipForValue(val) {
     if (!tooltip || !cards.length) return;
     const percent = val / 100;
-    const fracIndex = (1 - percent) * (cards.length - 1);
+    const fracIndex = percent * (cards.length - 1);
     const idx = Math.round(fracIndex);
     const title = (
       cards[idx]?.querySelector(".timeline-h1")?.textContent ||
       `Card ${idx + 1}`
     ).trim();
-    const wrapRect = wrap.getBoundingClientRect();
-    // compute Y position: map percentage along wrap height
-    const tooltipY = wrapRect.top + wrapRect.height * (1 - percent);
-    tooltip.style.top = `${tooltipY - tooltip.offsetHeight / 2}px`;
+    const sliderRect = slider.getBoundingClientRect();
+    const tooltipLeft =
+      sliderRect.left + sliderRect.width * percent - tooltip.offsetWidth / 2;
+    tooltip.style.left = `${Math.max(
+      8,
+      Math.min(SCREEN_WIDTH - tooltip.offsetWidth - 8, tooltipLeft),
+    )}px`;
+    tooltip.style.top = `${sliderRect.top - tooltip.offsetHeight - 8}px`;
     tooltip.textContent = title;
   }
 
@@ -392,7 +381,7 @@ document.addEventListener("DOMContentLoaded", () => {
   slider.addEventListener("input", () => {
     if (!offsets || offsets.length === 0) return;
     const val = Number(slider.value);
-    const frac = (1 - val / 100) * (offsets.length - 1);
+    const frac = (val / 100) * (offsets.length - 1);
     const iL = Math.floor(frac);
     const iU = Math.min(offsets.length - 1, iL + 1);
     const t = frac - iL;
@@ -409,12 +398,47 @@ document.addEventListener("DOMContentLoaded", () => {
     slider.style.setProperty("--sx", slider.value + "%");
   });
 
+  function updateSliderFromTouch(event) {
+    if (event.cancelable) event.preventDefault();
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+
+    const rect = slider.getBoundingClientRect();
+    if (rect.width === 0) return;
+    const progress = Math.max(
+      0,
+      Math.min(1, (touch.clientX - rect.left) / rect.width),
+    );
+    slider.value = String(progress * 100);
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  slider.addEventListener("touchstart", updateSliderFromTouch, {
+    passive: false,
+  });
+  slider.addEventListener("touchmove", updateSliderFromTouch, {
+    passive: false,
+  });
+  slider.addEventListener(
+    "touchend",
+    (event) => {
+      if (event.cancelable) event.preventDefault();
+      slider.dispatchEvent(new Event("change", { bubbles: true }));
+    },
+    { passive: false },
+  );
+  slider.addEventListener(
+    "touchcancel",
+    () => slider.dispatchEvent(new Event("change", { bubbles: true })),
+    { passive: true },
+  );
+
   // slider change (release): snap to nearest card & hide tooltip
   slider.addEventListener("change", () => {
     if (!offsets || offsets.length === 0) return;
     const nearest = nearestCardIndexForPosY(posY);
     posY = posYForCardIndex(nearest);
-    const newSliderValue = 100 - (nearest / (offsets.length - 1)) * 100;
+    const newSliderValue = (nearest / (offsets.length - 1)) * 100;
     track.style.transition = "transform 0.45s ease-in-out";
     track.style.transform = `translateY(${posY}px)`;
     slider.value = newSliderValue;
@@ -435,7 +459,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     const frac = fractionalIndexForPosY(posY);
-    const val = 100 - (frac / (offsets.length - 1)) * 100;
+    const val = (frac / (offsets.length - 1)) * 100;
     if (!slider.matches(":focus")) slider.value = val;
 
     // NEW: update gradient stop so the track above the thumb is white
@@ -501,7 +525,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }, AUTO_RESUME_MS);
 
       // temporary tooltip display
-      slider.value = 100 - (idx / (offsets.length - 1)) * 100;
+      slider.value = (idx / (offsets.length - 1)) * 100;
       tooltip.textContent =
         cards[idx]?.querySelector(".timeline-h1")?.textContent?.trim() ||
         `Card ${idx + 1}`;
@@ -811,7 +835,6 @@ function resizeFooter() {
 }
 
 window.addEventListener("load", resizeFooter);
-window.addEventListener("resize", resizeFooter);
 
 // The shared footer is fetched asynchronously, so load may fire before it exists.
 const slidefooterPlaceholder = document.getElementById("slidefooter-placeholder");
