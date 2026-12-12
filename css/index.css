@@ -1,17 +1,13 @@
 .misc-page {
-  /* Fixed-screen comment: misc pages use the 1920 x 1080 display. */
-  min-height: 1080px;
+  min-height: 100vh;
   padding-bottom: 4rem;
   background: linear-gradient(180deg, #fffaf0, #fbde81);
 }
 
 .misc-page .container {
-  /* Fixed-screen comment: use the available 1920px display width while retaining side margins. */
-  width: 1800px;
-  max-width: 1800px;
-  box-sizing: border-box;
+  max-width: 1080px;
   margin: 7rem auto 2rem;
-  padding: 48px;
+  padding: clamp(1.5rem, 4vw, 3rem);
   border: 1px solid rgba(127, 22, 41, 0.13);
   border-radius: 24px;
   background: rgba(255, 255, 255, 0.9);
@@ -37,12 +33,12 @@
 
 .misc-page h1 {
   margin-bottom: 0.75rem;
-  font-size: 48px;
+  font-size: clamp(2.2rem, 4vw, 3rem);
 }
 
 .misc-page h2 {
   margin-bottom: 1.25rem;
-  font-size: 36px;
+  font-size: clamp(1.65rem, 2.8vw, 2.3rem);
 }
 
 .misc-page h3 {
@@ -68,3 +64,9 @@
   color: #7f1629;
 }
 
+@media (max-width: 600px) {
+  .misc-page .container {
+    width: calc(100% - 1rem);
+    margin-top: 5.5rem;
+  }
+}
