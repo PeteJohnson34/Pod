@@ -3,6 +3,8 @@
 // Replaces previous master.js.  Keep as a standalone file and include with <script defer>.
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Fixed-screen comment: touchscreen interactions target the 1920 x 1080 display.
+  const SCREEN_WIDTH = 1920;
   // --------------------
   // Basic DOM refs
   // --------------------
@@ -106,7 +108,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   computeOffsets();
-  window.addEventListener("resize", computeOffsets);
   // Recompute when images finish loading inside the track
   Array.from(track.querySelectorAll("img")).forEach((img) => {
     if (!img.complete) img.addEventListener("load", computeOffsets);
@@ -239,6 +240,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const style = document.createElement("style");
       style.id = "sbt-slider-css";
       style.textContent = `
+    /* Fixed 1920 x 1080 touchscreen comment: enlarge the slider thumb for touch use. */
     /* Base element background (Firefox uses this) */
     #timelineSlider {
         background: linear-gradient(to right, #5e1020 var(--sx, 0%), white var(--sx, 0%));
@@ -253,11 +255,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     #timelineSlider::-webkit-slider-thumb {
         -webkit-appearance: none;
-        width: 18px;
-        height: 18px;
+        width: 44px;
+        height: 44px;
         border-radius: 50%;
         background: #5e1020;
-        margin-top: -4px;
+        margin-top: -17px;
         box-shadow: 0 0 2px rgba(0,0,0,0.5);
     }
 
@@ -270,8 +272,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* Firefox thumb */
     #timelineSlider::-moz-range-thumb {
-        width: 18px;
-        height: 18px;
+        width: 44px;
+        height: 44px;
         border-radius: 50%;
         background: #5e1020;
         border: none;
@@ -295,7 +297,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   positionSlider();
-  window.addEventListener("resize", positionSlider);
 
   // compute fractional index for a posY (distance absolute from first card)
   function fractionalIndexForPosY(y) {
@@ -370,7 +371,7 @@ document.addEventListener("DOMContentLoaded", () => {
       sliderRect.left + sliderRect.width * percent - tooltip.offsetWidth / 2;
     tooltip.style.left = `${Math.max(
       8,
-      Math.min(window.innerWidth - tooltip.offsetWidth - 8, tooltipLeft),
+      Math.min(SCREEN_WIDTH - tooltip.offsetWidth - 8, tooltipLeft),
     )}px`;
     tooltip.style.top = `${sliderRect.top - tooltip.offsetHeight - 8}px`;
     tooltip.textContent = title;
@@ -834,7 +835,6 @@ function resizeFooter() {
 }
 
 window.addEventListener("load", resizeFooter);
-window.addEventListener("resize", resizeFooter);
 
 // The shared footer is fetched asynchronously, so load may fire before it exists.
 const slidefooterPlaceholder = document.getElementById("slidefooter-placeholder");
