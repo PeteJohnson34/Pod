@@ -209,7 +209,7 @@ document.addEventListener("DOMContentLoaded", () => {
         zIndex: "1000", // If value is above 1000, the slider may cover the navbar on small screens.
         background: "transparent",
         appearance: "none",
-        height: "10px",
+        height: "44px",
         touchAction: "none",
       });
       document.body.appendChild(slider);
@@ -409,6 +409,40 @@ document.addEventListener("DOMContentLoaded", () => {
     // update track gradient so the portion above the thumb turns white while dragging
     slider.style.setProperty("--sx", slider.value + "%");
   });
+
+  function updateSliderFromTouch(event) {
+    if (event.cancelable) event.preventDefault();
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+
+    const rect = slider.getBoundingClientRect();
+    const progress = Math.max(
+      0,
+      Math.min(1, (touch.clientY - rect.top) / rect.height),
+    );
+    slider.value = String((1 - progress) * 100);
+    slider.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  slider.addEventListener("touchstart", updateSliderFromTouch, {
+    passive: false,
+  });
+  slider.addEventListener("touchmove", updateSliderFromTouch, {
+    passive: false,
+  });
+  slider.addEventListener(
+    "touchend",
+    (event) => {
+      if (event.cancelable) event.preventDefault();
+      slider.dispatchEvent(new Event("change", { bubbles: true }));
+    },
+    { passive: false },
+  );
+  slider.addEventListener(
+    "touchcancel",
+    () => slider.dispatchEvent(new Event("change", { bubbles: true })),
+    { passive: true },
+  );
 
   // slider change (release): snap to nearest card & hide tooltip
   slider.addEventListener("change", () => {
