@@ -648,7 +648,7 @@ figcaption {
   margin-left: 250px;
   min-height: 100vh;
   padding: 5rem 1rem 1.25rem;
-  padding-top: 3.125rem;
+  padding-top: 5px;
 }
 
 .timeline-page #autoTimelineWrap {
