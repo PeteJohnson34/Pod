@@ -6,7 +6,10 @@
 }
 
 .misc-page .container {
-  max-width: 1080px;
+  /* Fixed-screen comment: use the available 1920px display width while retaining side margins. */
+  width: 1800px;
+  max-width: 1800px;
+  box-sizing: border-box;
   margin: 7rem auto 2rem;
   padding: 48px;
   border: 1px solid rgba(127, 22, 41, 0.13);
